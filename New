@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AXX MAX - Mini App</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- AdsGram SDK (অ্যাড চালু করতে নিচের blockId পরিবর্তন করবে) -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+  <!-- Google Fonts (Bengali + English) -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-main: #0e1015;
+      --bg-card: #161922;
+      --bg-input: #1b1f2a;
+      --bg-btn-dark: #252a38;
+      --accent: #ff2e63;
+      --accent-glow: rgba(255, 46, 99, 0.35);
+      --gold: #f5b942;
+      --text-main: #ffffff;
+      --text-muted: #9aa0b2;
+      --border-soft: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 40px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .logo i {
+      font-size: 24px;
+    }
+
+    .online-status {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #ff6b8b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #ff3b30;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Search Bar */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 13px 16px 13px 44px;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background-color: var(--bg-btn-dark);
+      color: var(--text-main);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff2e63, #ff4b72);
+      box-shadow: 0 4px 16px var(--accent-glow);
+      font-weight: 600;
+    }
+
+    /* Video Card */
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .video-card {
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .thumbnail-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #0b0d12;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .thumbnail-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      padding-left: 4px;
+      box-shadow: 0 6px 20px rgba(255, 46, 99, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .thumbnail-wrap:hover .play-circle {
+      transform: scale(1.08);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .video-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .upload-time {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .views {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .views i {
+      color: var(--accent);
+    }
+
+    .category-badge {
+      background-color: var(--bg-btn-dark);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Reaction Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .action-btn {
+      background-color: var(--bg-btn-dark);
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: #2f3547;
+    }
+
+    .action-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Primary Play Button */
+    .play-btn-main {
+      width: 100%;
+      background: linear-gradient(135deg, #ff2e63, #ff4f78);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--accent-glow);
+      margin-bottom: 12px;
+      transition: opacity 0.2s;
+    }
+
+    .play-btn-main:active {
+      transform: scale(0.98);
+    }
+
+    /* Bottom Row */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      gap: 10px;
+    }
+
+    .collection-btn {
+      background-color: rgba(245, 185, 66, 0.08);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Hind Siliguri', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      background-color: var(--bg-btn-dark);
+      border: none;
+      color: var(--text-main);
+      border-radius: 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Video Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #252a38;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <i class="fa-solid fa-play"></i>
+        <span>AXX MAX</span>
+      </div>
+      <div class="online-status">
+        <span class="online-dot"></span>
+        <span><span id="onlineCount">92</span> জন অনলাইনে আছেন</span>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="ভিডিও খুঁজুন..." oninput="renderVideos()" />
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="tab-btn" onclick="setFilter('most', this)">Most Viewed</button>
+      <button class="tab-btn" onclick="setFilter('recent', this)">Recently Publish</button>
+    </div>
+
+    <!-- Videos List -->
+    <div class="video-list" id="videoList"></div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="modalTitle" style="font-weight: 600; font-size: 15px;">Video</span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <video id="modalPlayer" class="modal-video" controls playsinline></video>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Telegram WebApp Init
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // AdsGram Setup (এখানে তোমার আসল AdsGram blockId বসাবে)
+    const ADSGRAM_BLOCK_ID = "YOUR_BLOCK_ID"; 
+    let AdController = null;
+    if (window.Adsgram && ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID") {
+      AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+    }
+
+    // Sample Video Data (এখানে তোমার আসল থাম্বনেইল ও ভিডিও লিংক বসাবে)
+    const videos = [
+      {
+        id: 1,
+        title: "Telegram Adsgram mini app",
+        time: "আপলোড: 17 মিনিট আগে",
+        views: 1,
+        category: "Today Best Video",
+        likes: 0,
+        dislikes: 0,
+        comments: 0,
+        unlocked: 0,
+        totalParts: 5,
+        thumbnail: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&auto=format&fit=crop&q=80",
+        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+        isRecent: true,
+        isPopular: true
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('videoList');
+      list.innerHTML = '';
+
+      let filtered = videos.filter(v => v.title.toLowerCase().includes(query));
+
+      if (currentFilter === 'most') {
+        filtered.sort((a, b) => b.views - a.views);
+      } else if (currentFilter === 'recent') {
+        filtered = filtered.filter(v => v.isRecent);
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align:center;color:#9aa0b2;margin-top:30px;">কোনো ভিডিও পাওয়া যায়নি</p>';
+        return;
+      }
+
+      filtered.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'video-card';
+        card.innerHTML = `
+          <div class="thumbnail-wrap" onclick="playVideo(${v.id})">
+            <img src="${v.thumbnail}" alt="${v.title}">
+            <div class="play-overlay">
+              <div class="play-circle"><i class="fa-solid fa-play"></i></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <h3 class="video-title">${v.title}</h3>
+            <div class="upload-time">
+              <i class="fa-regular fa-clock"></i> ${v.time}
+            </div>
+            <div class="meta-row">
+              <div class="views"><i class="fa-regular fa-eye"></i> ${v.views} Views</div>
+              <div class="category-badge"><i class="fa-solid fa-folder"></i> ${v.category}</div>
+            </div>
+            <div class="actions-row">
+              <button class="action-btn" onclick="likeVideo(${v.id}, this)">
+                <i class="fa-regular fa-thumbs-up"></i> <span>${v.likes}</span>
+              </button>
+              <button class="action-btn" onclick="dislikeVideo(${v.id}, this)">
+                <i class="fa-regular fa-thumbs-down"></i> <span>${v.dislikes}</span>
+              </button>
+              <button class="action-btn" onclick="showToast('কমেন্ট সেকশন শীঘ্রই আসছে!')">
+                <i class="fa-regular fa-comment-dots"></i> <span>${v.comments}</span>
+              </button>
+            </div>
+            <button class="play-btn-main" onclick="playVideo(${v.id})">
+              <i class="fa-solid fa-play"></i> Play Video
+            </button>
+            <div class="bottom-row">
+              <button class="collection-btn" onclick="unlockCollection(${v.id})">
+                <i class="fa-solid fa-lock"></i> ফুল কালেকশন (${v.unlocked}/${v.totalParts})
+              </button>
+              <button class="copy-btn" onclick="copyLink(${v.id})" title="Copy Link">
+                <i class="fa-solid fa-link"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function playVideo(id) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+
+      const openPlayer = () => {
+        v.views++;
+        renderVideos();
+        document.getElementById('modalTitle').textContent = v.title;
+        const player = document.getElementById('modalPlayer');
+        player.src = v.videoUrl;
+        document.getElementById('videoModal').classList.add('show');
+        player.play().catch(() => {});
+      };
+
+      // যদি AdsGram বসানো থাকে, তবে আগে অ্যাড দেখাবে
+      if (AdController) {
+        AdController.show().then(() => {
+          openPlayer();
+        }).catch(() => {
+          openPlayer();
+        });
+      } else {
+        openPlayer();
+      }
+    }
+
+    function closeModal() {
+      const player = document.getElementById('modalPlayer');
+      player.pause();
+      player.src = '';
+      document.getElementById('videoModal').classList.remove('show');
+    }
+
+    function likeVideo(id, btn) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      v.likes++;
+      btn.classList.add('active');
+      renderVideos();
+    }
+
+    function dislikeVideo(id, btn) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      v.dislikes++;
+      btn.classList.add('active');
+      renderVideos();
+    }
+
+    function unlockCollection(id) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      if (v.unlocked < v.totalParts) {
+        if (AdController) {
+          AdController.show().then(() => {
+            v.unlocked++;
+            renderVideos();
+            showToast('একটি পর্ব আনলক হয়েছে!');
+          }).catch(() => {
+            showToast('অ্যাড লোড হয়নি, আবার চেষ্টা করো।');
+          });
+        } else {
+          v.unlocked++;
+          renderVideos();
+          showToast('ডেমো মোড: আনলক হয়েছে (' + v.unlocked + '/' + v.totalParts + ')');
+        }
+      } else {
+        showToast('সবগুলো পর্ব আনলক করা আছে!');
+      }
+    }
+
+    function copyLink(id) {
+      const url = window.location.href.split('?')[0] + '?video=' + id;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('ভিডিও লিংক কপি হয়েছে!');
+      }).catch(() => {
+        showToast('লিংক কপি করা যায়নি');
+      });
+    }
+
+    // Online counter slight animation
+    setInterval(() => {
+      const el = document.getElementById('onlineCount');
+      const delta = Math.floor(Math.random() * 5) - 2;
+      let val = parseInt(el.textContent, 10) + delta;
+      if (val < 75) val = 80;
+      if (val > 130) val = 115;
+      el.textContent = val;
+    }, 5000);
+
+    // First Render
+    renderVideos();
+  </script>
+</body>
+</html>
